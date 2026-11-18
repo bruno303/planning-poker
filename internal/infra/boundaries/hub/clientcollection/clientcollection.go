@@ -33,10 +33,6 @@ func (cc *InMemoryClientCollection) Remove(clientID string) {
 // internal slice. DTO mapping sorts participants by name, and sorting the
 // internal slice used to leak into ownership fallback and persisted client
 // order.
-// Values returns a defensive copy so callers cannot reorder the collection's
-// internal slice. DTO mapping sorts participants by name, and sorting the
-// internal slice used to leak into ownership fallback and persisted client
-// order.
 func (cc *InMemoryClientCollection) Values() []*entity.Client {
 	return slices.Clone(cc.clients)
 }
