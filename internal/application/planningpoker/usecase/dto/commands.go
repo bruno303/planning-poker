@@ -79,6 +79,7 @@ func mapStories(stories []entity.Story) []protocol.Story {
 }
 
 func MapToParticipants(clients []*entity.Client) []protocol.Participant {
+	clients = slices.Clone(clients)
 	slices.SortFunc(clients, func(a, b *entity.Client) int {
 		return strings.Compare(a.Name, b.Name)
 	})
