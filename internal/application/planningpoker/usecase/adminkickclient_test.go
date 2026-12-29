@@ -6,7 +6,7 @@ import (
 	"planning-poker/internal/application/planningpoker/usecase/dto"
 	"planning-poker/internal/domain"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 	"testing"
 
 	"go.uber.org/mock/gomock"

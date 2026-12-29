@@ -7,7 +7,8 @@ import (
 	"fmt"
 	"planning-poker/internal/domain"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
+	"planning-poker/internal/infra/protocolmap"
 	"sync"
 	"time"
 
@@ -350,7 +351,7 @@ func (h *RedisHub) BroadcastToRoom(ctx context.Context, roomID string, message a
 	_, err := trace.Trace(ctx, trace.NameConfig("RedisHub", "BroadcastToRoom"), func(ctx context.Context) (any, error) {
 		broadcastMsg := BroadcastMessage{
 			RoomID:  roomID,
-			Payload: message,
+			Payload: protocolmap.ToProtocol(message),
 		}
 
 		data, err := json.Marshal(broadcastMsg)

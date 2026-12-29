@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 
 	"github.com/samber/lo"
 )

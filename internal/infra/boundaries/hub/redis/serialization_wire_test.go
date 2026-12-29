@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 )
 
 // Wire contract keys for the persisted room record. They mirror the JSON tags

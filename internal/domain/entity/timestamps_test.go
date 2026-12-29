@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 )
 
 func TestNewRoomInitializesUTCStartTime(t *testing.T) {

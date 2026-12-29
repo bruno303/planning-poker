@@ -2,13 +2,12 @@ package dto
 
 import (
 	"context"
+	"reflect"
+	"testing"
 	"time"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
-	"planning-poker/internal/protocol"
-	"reflect"
-	"testing"
+	"planning-poker/internal/domain/entity/clientcollection"
 
 	"github.com/samber/lo"
 )
@@ -42,36 +41,54 @@ func TestNewRoomStateCommand(t *testing.T) {
 	room.RoomVersion = 4
 	deck := entity.DefaultDeck()
 	got := NewRoomStateCommand(room)
-	want := protocol.RoomState{
-		Type:      protocol.MessageTypeRoomState,
+	want := RoomState{
 		StartedAt: &startedAt,
-		Deck: protocol.DeckDescriptor{
+		Deck: DeckDescriptor{
 			ID:    deck.ID,
 			Name:  deck.Name,
-			Kind:  protocol.DeckKind(deck.Kind),
+			Kind:  deck.Kind,
 			Cards: deck.Cards,
 		},
 		CurrentStory: "Story 1",
 		Reveal:       true,
-		Participants: []protocol.Participant{
+		Participants: []Participant{
 			{ID: "1", Name: "Alice", Vote: &vote, HasVoted: true, VotedAt: &votedAt, IsSpectator: false, IsOwner: true},
 			{ID: "2", Name: "Bob", Vote: nil, HasVoted: false, IsSpectator: true, IsOwner: false},
 		},
 		Result:             lo.ToPtr(float32(5)),
 		MostAppearingVotes: []string{"1", "2"},
-		Consensus:          lo.ToPtr(protocol.ConsensusLevelMedium),
+		Consensus:          lo.ToPtr(ConsensusLevel("Medium")),
 		LowestVote:         lo.ToPtr("3"),
 		HighestVote:        lo.ToPtr("8"),
 		VoteRange:          lo.ToPtr(5),
 		VoteSpread:         lo.ToPtr(2),
 		SpecialVoteCount:   lo.ToPtr(1),
 		BacklogMode:        lo.ToPtr(true),
-		Stories:            []protocol.Story{},
+		Stories:            []Story{},
 		CurrentStoryIndex:  lo.ToPtr(0),
 		RoomVersion:        4,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("NewRoomStateCommand() = %+v, want %+v", got, want)
+	}
+}
+
+func TestNewRoomStateCommandOptionalFields(t *testing.T) {
+	room := entity.NewRoomWithID("room1", clientcollection.New())
+
+	got := NewRoomStateCommand(room)
+
+	if got.Consensus != nil {
+		t.Errorf("Consensus = %v, want nil", *got.Consensus)
+	}
+	if got.SpecialVoteCount != nil {
+		t.Errorf("SpecialVoteCount = %v, want nil", *got.SpecialVoteCount)
+	}
+	if got.BacklogMode == nil {
+		t.Fatal("BacklogMode is always emitted as a pointer, got nil")
+	}
+	if got.CurrentStoryIndex == nil {
+		t.Fatal("CurrentStoryIndex is always emitted as a pointer, got nil")
 	}
 }
 
@@ -117,15 +134,14 @@ func TestNewRoomStateCommandIncludesDeckKind(t *testing.T) {
 	room := entity.NewRoomWithIDAndDeck("room1", clientcollection.New(), entity.DeckTypeTShirt)
 
 	got := NewRoomStateCommand(room)
-	if got.Deck.Kind != protocol.DeckKindCategorical {
-		t.Errorf("room state deck kind = %q, want %q", got.Deck.Kind, protocol.DeckKindCategorical)
+	if got.Deck.Kind != entity.DeckKindCategorical {
+		t.Errorf("room state deck kind = %q, want %q", got.Deck.Kind, entity.DeckKindCategorical)
 	}
 }
 
 func TestNewUpdateClientIDCommand(t *testing.T) {
 	got := NewUpdateClientIDCommand("client-123")
-	want := protocol.UpdateClientID{
-		Type:     protocol.MessageTypeUpdateClientID,
+	want := UpdateClientID{
 		ClientID: "client-123",
 	}
 	if got != want {
@@ -142,7 +158,7 @@ func TestMapToParticipants(t *testing.T) {
 	}
 	participants := MapToParticipants(clients)
 
-	expected := []protocol.Participant{
+	expected := []Participant{
 		{ID: "1", Name: "Alice", Vote: lo.ToPtr("5"), HasVoted: true, VotedAt: &votedAt, IsSpectator: false, IsOwner: false},
 		{ID: "2", Name: "Bob", Vote: lo.ToPtr("3"), HasVoted: true, IsSpectator: false, IsOwner: true},
 		{ID: "3", Name: "Charlie", Vote: lo.ToPtr("?"), HasVoted: true, IsSpectator: true, IsOwner: false},

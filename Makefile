@@ -77,8 +77,12 @@ run-frontend:
 build:
 	go build -o bin/api ./cmd/api
 
+.PHONY: test-arch
+test-arch:
+	go run github.com/fe3dback/go-arch-lint@v1.19.3 check
+
 .PHONY: tests
-tests: lint fmt
+tests: lint fmt test-arch
 	@status=0; \
 	$(MAKE) test-infra-up || status=$$?; \
 	if [ $$status -eq 0 ]; then REDIS_HOST=localhost REDIS_PORT=$(REDIS_HOST_PORT) go test -timeout 30s -count=1 ./... || status=$$?; fi; \
@@ -86,7 +90,7 @@ tests: lint fmt
 	exit $$status
 
 .PHONY: test-unit
-test-unit: lint fmt
+test-unit: lint fmt test-arch
 	go test -timeout 30s -count=1 ./internal/...
 
 .PHONY: test-integration

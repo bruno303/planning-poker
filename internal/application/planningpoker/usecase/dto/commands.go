@@ -3,22 +3,74 @@ package dto
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/protocol"
 
 	"github.com/samber/lo"
 )
 
-func NewRoomStateCommand(room *entity.Room) protocol.RoomState {
+type ConsensusLevel string
+
+type DeckDescriptor struct {
+	ID    string
+	Name  string
+	Kind  entity.DeckKind
+	Cards []string
+}
+
+type Participant struct {
+	ID          string
+	Name        string
+	Vote        *string
+	HasVoted    bool
+	VotedAt     *time.Time
+	IsSpectator bool
+	IsOwner     bool
+}
+
+type Story struct {
+	ID                 string
+	Name               string
+	Result             *float32
+	MostAppearingVotes []string
+	Voted              bool
+}
+
+type RoomState struct {
+	StartedAt          *time.Time
+	Deck               DeckDescriptor
+	CurrentStory       string
+	Reveal             bool
+	Participants       []Participant
+	Result             *float32
+	MostAppearingVotes []string
+	Consensus          *ConsensusLevel
+	LowestVote         *string
+	HighestVote        *string
+	VoteRange          *int
+	VoteSpread         *int
+	SpecialVoteCount   *int
+	BacklogMode        *bool
+	Stories            []Story
+	CurrentStoryIndex  *int
+	RoomVersion        uint64
+}
+
+type UpdateClientID struct {
+	ClientID string
+}
+
+type Kicked struct{}
+
+func NewRoomStateCommand(room *entity.Room) RoomState {
 	deck := room.Deck()
-	return protocol.RoomState{
-		Type:      protocol.MessageTypeRoomState,
+	return RoomState{
 		StartedAt: entity.OptionalUTCTime(room.StartedAt()),
-		Deck: protocol.DeckDescriptor{
+		Deck: DeckDescriptor{
 			ID:    deck.ID,
 			Name:  deck.Name,
-			Kind:  protocol.DeckKind(deck.Kind),
+			Kind:  deck.Kind,
 			Cards: deck.Cards,
 		},
 		CurrentStory:       room.EffectiveCurrentStory(),
@@ -39,24 +91,21 @@ func NewRoomStateCommand(room *entity.Room) protocol.RoomState {
 	}
 }
 
-func NewUpdateClientIDCommand(clientID string) protocol.UpdateClientID {
-	return protocol.UpdateClientID{
-		Type:     protocol.MessageTypeUpdateClientID,
+func NewUpdateClientIDCommand(clientID string) UpdateClientID {
+	return UpdateClientID{
 		ClientID: clientID,
 	}
 }
 
-func NewKickNotification() protocol.Kicked {
-	return protocol.Kicked{
-		Type: protocol.MessageTypeKicked,
-	}
+func NewKickNotification() Kicked {
+	return Kicked{}
 }
 
-func optionalConsensus(consensus string) *protocol.ConsensusLevel {
+func optionalConsensus(consensus string) *ConsensusLevel {
 	if consensus == "" {
 		return nil
 	}
-	return lo.ToPtr(protocol.ConsensusLevel(consensus))
+	return lo.ToPtr(ConsensusLevel(consensus))
 }
 
 func optionalInt(value int) *int {
@@ -66,36 +115,37 @@ func optionalInt(value int) *int {
 	return lo.ToPtr(value)
 }
 
-func mapStories(stories []entity.Story) []protocol.Story {
-	return lo.Map(stories, func(s entity.Story, _ int) protocol.Story {
-		return protocol.Story{
+func mapStories(stories []entity.Story) []Story {
+	mapped := make([]Story, len(stories))
+	for i, s := range stories {
+		mapped[i] = Story{
 			ID:                 string(s.ID),
 			Name:               s.Name,
 			Result:             s.Result,
 			MostAppearingVotes: s.MostAppearingVotes,
 			Voted:              s.Voted,
 		}
-	})
+	}
+	return mapped
 }
 
-func MapToParticipants(clients []*entity.Client) []protocol.Participant {
+func MapToParticipants(clients []*entity.Client) []Participant {
 	clients = slices.Clone(clients)
 	slices.SortFunc(clients, func(a, b *entity.Client) int {
 		return strings.Compare(a.Name, b.Name)
 	})
 
-	return lo.Map(
-		clients,
-		func(client *entity.Client, _ int) protocol.Participant {
-			return protocol.Participant{
-				ID:          string(client.ID),
-				Name:        client.Name,
-				Vote:        client.CurrentVote.Ptr(),
-				HasVoted:    client.HasVoted,
-				VotedAt:     entity.OptionalUTCTimePtr(client.VotedAt),
-				IsSpectator: client.IsSpectator,
-				IsOwner:     client.IsOwner,
-			}
-		},
-	)
+	participants := make([]Participant, len(clients))
+	for i, client := range clients {
+		participants[i] = Participant{
+			ID:          string(client.ID),
+			Name:        client.Name,
+			Vote:        client.CurrentVote.Ptr(),
+			HasVoted:    client.HasVoted,
+			VotedAt:     entity.OptionalUTCTimePtr(client.VotedAt),
+			IsSpectator: client.IsSpectator,
+			IsOwner:     client.IsOwner,
+		}
+	}
+	return participants
 }

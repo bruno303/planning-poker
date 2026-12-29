@@ -7,7 +7,7 @@ import (
 
 	"planning-poker/internal/domain"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 
 	"github.com/bruno303/go-toolkit/pkg/log"
 	"github.com/redis/go-redis/v9"

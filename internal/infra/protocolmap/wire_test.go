@@ -1,4 +1,4 @@
-package dto
+package protocolmap
 
 import (
 	"bytes"
@@ -8,8 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"planning-poker/internal/application/planningpoker/usecase/dto"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 )
 
 // Wire contract keys for the room-state payload. They mirror the JSON tags in
@@ -171,12 +172,8 @@ func assertStoryWireKeys(t *testing.T, object map[string]any, wantKeys []string)
 func assertStoryVotesWire(t *testing.T, object map[string]any, wantKeys []string, wantNull bool) {
 	t.Helper()
 
-	stories := objectList(t, object, "stories")
-	if len(stories) != 1 {
-		t.Fatalf("key %q has %d entries, want 1", "stories", len(stories))
-	}
-	assertKeySet(t, "story", stories[0], wantKeys)
-	assertVotesValue(t, stories[0], "mostAppearingVotes", wantNull)
+	story := assertStoryWireKeys(t, object, wantKeys)
+	assertVotesValue(t, story, "mostAppearingVotes", wantNull)
 }
 
 // newRevealedBacklogRoom builds an owner, a voter and a spectator on a backlog
@@ -274,7 +271,7 @@ func addWireParticipants(t *testing.T, room *entity.Room) (owner, voter, spectat
 func decodeRoomStateWire(t *testing.T, room *entity.Room) map[string]any {
 	t.Helper()
 
-	payload, err := json.Marshal(NewRoomStateCommand(room))
+	payload, err := json.Marshal(RoomState(dto.NewRoomStateCommand(room)))
 	if err != nil {
 		t.Fatalf("marshal room state: %v", err)
 	}
