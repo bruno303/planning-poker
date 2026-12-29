@@ -2,7 +2,7 @@
 set -u
 
 input=""
-if [ ! -t 0 ]; then
+if [[ ! -t 0 ]]; then
   input="$(cat)"
 fi
 
@@ -35,21 +35,21 @@ except Exception:
 }
 
 file_path="$(extract_file_path)"
-if [ -n "$file_path" ]; then
+if [[ -n "$file_path" ]]; then
   case "$file_path" in
     *.go) ;;
     *) exit 0 ;;
   esac
-elif [ -n "$input" ]; then
+elif [[ -n "$input" ]]; then
   printf '%s\n' 'architecture-check: unable to parse hook input; skipping architecture check' >&2
   exit 0
 fi
 
 root="${CLAUDE_PROJECT_DIR:-}"
-if [ -z "$root" ]; then
+if [[ -z "$root" ]]; then
   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 fi
-if [ -z "$root" ] || [ ! -d "$root" ]; then
+if [[ -z "$root" ]] || [[ ! -d "$root" ]]; then
   exit 0
 fi
 cd "$root" || exit 0
