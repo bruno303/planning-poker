@@ -1,4 +1,5 @@
 import { LoggerProvider } from "@/context/logger/loggerContext";
+import ToastViewport from "@/components/toast/toastViewport";
 import { RoomProvider } from "@/context/room/roomContext";
 import { ToastProvider } from "@/context/toast/toastContext";
 import type { Metadata } from "next";
@@ -33,6 +34,7 @@ export default function RootLayout({
             <LoggerProvider>
               {children}
             </LoggerProvider>
+            <ToastViewport />
           </ToastProvider>
         </RoomProvider>
       </body>
