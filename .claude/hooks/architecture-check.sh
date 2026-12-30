@@ -35,9 +35,13 @@ except Exception:
 }
 
 file_path="$(extract_file_path)"
+mode=""
 if [[ -n "$file_path" ]]; then
   case "$file_path" in
-    *.go) ;;
+    *.go) mode="go" ;;
+    *frontend/planning-poker-front/src/*.ts|*frontend/planning-poker-front/src/*.tsx|*frontend/planning-poker-front/dependency-cruiser.cjs)
+      mode="frontend"
+      ;;
     *) exit 0 ;;
   esac
 elif [[ -n "$input" ]]; then
@@ -54,9 +58,23 @@ if [[ -z "$root" ]] || [[ ! -d "$root" ]]; then
 fi
 cd "$root" || exit 0
 
-if output="$(go run github.com/fe3dback/go-arch-lint@v1.19.3 check 2>&1)"; then
-  exit 0
-fi
+case "$mode" in
+  go)
+    if output="$(go run github.com/fe3dback/go-arch-lint@v1.19.3 check 2>&1)"; then
+      exit 0
+    fi
+    ;;
+  frontend)
+    frontend_dir="$root/frontend/planning-poker-front"
+    if [[ ! -x "$frontend_dir/node_modules/.bin/depcruise" ]]; then
+      printf '%s\n' 'architecture-check: frontend dependencies not installed; skipping frontend architecture check' >&2
+      exit 0
+    fi
+    if output="$(cd "$frontend_dir" && npm run --silent arch:check 2>&1)"; then
+      exit 0
+    fi
+    ;;
+esac
 
 printf '%s\n' "$output" >&2
 exit 2

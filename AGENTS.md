@@ -134,7 +134,7 @@ unique `COMPOSE_PROJECT_NAME` and `REDIS_HOST_PORT`.
   - infra -> domain, application, protocol, infra;
   - setup -> any project component; cmd -> setup/config;
   - `_test.go` imports are included; deepScan is disabled.
-- The Claude Code PostToolUse hook runs `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` after `.go` edits.
+- The Claude Code PostToolUse hook runs `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` after `.go` edits, and `npm run arch:check` after edits under `frontend/planning-poker-front/src` (`.ts`/`.tsx`) or `dependency-cruiser.cjs`.
 
 ### Naming and structure
 
