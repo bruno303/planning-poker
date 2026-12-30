@@ -50,10 +50,15 @@ COMPOSE=$(DOCKER_COMPOSE) --project-name $(COMPOSE_PROJECT_NAME)
 export COMPOSE_PROJECT_NAME REDIS_HOST_PORT BACKEND_HOST_PORT FRONTEND_HOST_PORT
 
 .PHONY: init
-init:
+init: hooks
 	go mod tidy
 	go mod download
 	cd $(FRONT_DIR) && npm i
+
+.PHONY: hooks
+hooks:
+	git config core.hooksPath .githooks
+	chmod +x .githooks/pre-commit
 
 .PHONY: deps
 deps:

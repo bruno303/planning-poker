@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -u
+
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [[ -z "$staged_files" ]]; then
+  exit 0
+fi
+
+go_files=()
+has_frontend=0
+has_protocol=0
+
+while IFS= read -r file; do
+  case "$file" in
+    *.go)
+      go_files+=("$file")
+      ;;
+    frontend/planning-poker-front/src/*.ts|frontend/planning-poker-front/src/*.tsx|frontend/planning-poker-front/dependency-cruiser.cjs)
+      has_frontend=1
+      ;;
+  esac
+  case "$file" in
+    protocol/*|tools/protocolgen/*|*.generated.go|frontend/planning-poker-front/src/components/messages/protocol.generated.ts)
+      has_protocol=1
+      ;;
+  esac
+done <<< "$staged_files"
+
+failed=0
+
+if ((${#go_files[@]} > 0)); then
+  unformatted="$(gofmt -l "${go_files[@]}")"
+  if [[ -n "$unformatted" ]]; then
+    printf 'pre-commit: gofmt required for:\n%s\n' "$unformatted" >&2
+    failed=1
+  fi
+
+  if ! output="$(go run github.com/fe3dback/go-arch-lint@v1.19.3 check 2>&1)"; then
+    printf '%s\n' "$output" >&2
+    printf 'pre-commit: backend architecture check failed (make test-arch)\n' >&2
+    failed=1
+  fi
+fi
+
+if ((has_frontend)); then
+  frontend_dir="$root/frontend/planning-poker-front"
+  if [[ -x "$frontend_dir/node_modules/.bin/depcruise" ]]; then
+    if ! output="$(cd "$frontend_dir" && npm run --silent arch:check 2>&1)"; then
+      printf '%s\n' "$output" >&2
+      printf 'pre-commit: frontend architecture check failed (make test-arch-frontend)\n' >&2
+      failed=1
+    fi
+  else
+    printf 'pre-commit: frontend dependencies not installed; skipping frontend architecture check\n' >&2
+  fi
+fi
+
+if ((has_protocol)); then
+  if ! output="$(go run ./tools/protocolgen --check 2>&1)"; then
+    printf '%s\n' "$output" >&2
+    printf 'pre-commit: protocol artifacts are stale; run make protocol\n' >&2
+    failed=1
+  fi
+fi
+
+exit "$failed"
