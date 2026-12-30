@@ -81,6 +81,10 @@ build:
 test-arch:
 	go run github.com/fe3dback/go-arch-lint@v1.19.3 check
 
+.PHONY: test-arch-frontend
+test-arch-frontend:
+	cd $(FRONT_DIR) && npm run arch:check
+
 .PHONY: tests
 tests: lint fmt test-arch
 	@status=0; \
