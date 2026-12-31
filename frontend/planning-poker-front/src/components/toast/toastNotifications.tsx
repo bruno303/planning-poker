@@ -2,15 +2,8 @@
 
 import { CheckCircle, X, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { Toast, ToastVariant } from '@/lib/toast';
 import styles from './toastNotifications.module.css';
-
-export type ToastVariant = 'error' | 'success';
-
-export type Toast = {
-  id: string;
-  message: string;
-  variant: ToastVariant;
-};
 
 type Props = Readonly<{
   toasts: Toast[];

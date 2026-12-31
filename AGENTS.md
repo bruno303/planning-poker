@@ -60,6 +60,7 @@ Regenerate after interface changes, especially when mocks are generated from `go
 ### Tests
 
 - `make test-arch` - run `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` using `.go-arch-lint.yml`.
+- `make test-arch-frontend` - run `npm run arch:check` (dependency-cruiser) using `frontend/planning-poker-front/dependency-cruiser.cjs`.
 - `make tests` - real all-tests target; runs lint, fmt, starts isolated Redis infrastructure, then `go test ./...` and tears infrastructure down.
 - `make test-unit` - unit tests under `./internal/...`.
 - `make test-integration` - starts isolated Redis infrastructure, runs integration tests under `./test/integration/...`, then tears infrastructure down.
@@ -133,7 +134,7 @@ unique `COMPOSE_PROJECT_NAME` and `REDIS_HOST_PORT`.
   - infra -> domain, application, protocol, infra;
   - setup -> any project component; cmd -> setup/config;
   - `_test.go` imports are included; deepScan is disabled.
-- The Claude Code PostToolUse hook runs `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` after `.go` edits.
+- The Claude Code PostToolUse hook runs `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` after `.go` edits, and `npm run arch:check` after edits under `frontend/planning-poker-front/src` (`.ts`/`.tsx`) or `dependency-cruiser.cjs`.
 
 ### Naming and structure
 
@@ -216,6 +217,15 @@ unique `COMPOSE_PROJECT_NAME` and `REDIS_HOST_PORT`.
 - Hooks, functions, and variables use camelCase.
 - Keep imports tidy and stable; prefer absolute `@/` imports over deep relative chains when importing from `src`.
 - Preserve existing semicolon and quote style used in the frontend.
+
+### Frontend architecture rules
+
+- Enforced by `dependency-cruiser.cjs` via `npm run arch:check` / `make test-arch-frontend`.
+- Layers: `src/app` may depend on all source layers; `src/components` may not depend on `src/app`; `src/context`, `src/hooks`, and `src/lib` have restricted dependencies; `src/lib` is a leaf; `src/components/messages` is the protocol layer and may only depend on itself and `src/lib`.
+- Circular dependencies, unresolvable imports, and orphan modules are errors.
+- Server route handlers (`src/app/api/**`) may only depend on other API routes and `src/lib`; they must not import client layers.
+- Only `src/app/api/**` may import server-only modules (`next/server`, `server-only`) and Node.js built-ins.
+- Test files (`*.test.ts`, `*.test.tsx`) are excluded from the architecture graph.
 
 ### Frontend error handling
 

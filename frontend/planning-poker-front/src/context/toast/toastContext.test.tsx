@@ -2,6 +2,7 @@ import { act } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import ToastViewport from '@/components/toast/toastViewport';
 import { ToastProvider, useToast } from './toastContext';
 
 type MockToast = {
@@ -64,6 +65,7 @@ describe('ToastProvider', () => {
     render(
       <ToastProvider>
         <TestConsumer />
+        <ToastViewport />
       </ToastProvider>,
     );
 
@@ -91,6 +93,7 @@ describe('ToastProvider', () => {
     render(
       <ToastProvider>
         <TestConsumer />
+        <ToastViewport />
       </ToastProvider>,
     );
 

@@ -1,9 +1,10 @@
 'use client'
 
-import ToastNotifications, { Toast, ToastVariant } from '@/components/toast/toastNotifications';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { Toast, ToastVariant } from '@/lib/toast';
 
 type ToastContextType = {
+  toasts: Toast[];
   pushError: (message: string) => void;
   pushSuccess: (message: string) => void;
   dismiss: (id: string) => void;
@@ -48,14 +49,12 @@ export function ToastProvider({ children }: Readonly<{ children: React.ReactNode
     };
   }, []);
 
-  const value = useMemo(() => ({ pushError, pushSuccess, dismiss }), [pushError, pushSuccess, dismiss]);
-
-  return (
-    <ToastContext.Provider value={value}>
-      {children}
-      <ToastNotifications toasts={toasts} onDismiss={dismiss} />
-    </ToastContext.Provider>
+  const value = useMemo(
+    () => ({ toasts, pushError, pushSuccess, dismiss }),
+    [toasts, pushError, pushSuccess, dismiss],
   );
+
+  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
 }
 
 export function useToast() {
