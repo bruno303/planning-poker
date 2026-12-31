@@ -11,8 +11,8 @@ Repository guide for coding agents working in `planning-poker`.
 
 ## Agent Rule Sources
 
-- Copilot rules exist in `.github/copilot-instructions.md`.
-- No Cursor rules were found in this repository.
+- `AGENTS.md` (this file) is the repository guide for coding agents.
+- Claude Code hooks live in `.claude/settings.json` and `.claude/hooks/`.
 - If guidance conflicts, prefer the actual code and executable commands in the repo.
 
 ## Quick Paths
@@ -31,9 +31,23 @@ Run from the repository root unless noted.
 
 ### Setup and dependencies
 
-- `make init` - install Go deps and frontend npm deps.
+- `make init` - install Go deps, frontend npm deps, and configure Git hooks.
+- `make hooks` - configure Git to use the versioned hooks in `.githooks` (`core.hooksPath`).
 - `make deps` - tidy and vendor Go modules.
 - `make download` - tidy and download Go modules.
+
+### Git hooks
+
+`make init` sets `core.hooksPath` to `.githooks`, so `.githooks/pre-commit` runs on every
+local commit. The hook checks only staged files:
+
+- `gofmt` on staged Go files.
+- Backend architecture (`go-arch-lint`) when any Go file is staged.
+- Frontend architecture (`npm run arch:check`) when frontend source or `dependency-cruiser.cjs` is staged; skipped when `node_modules` is missing.
+- Protocol artifacts (`go run ./tools/protocolgen --check`) when protocol files, generator code, or generated artifacts are staged.
+
+Run `make init` or `make hooks` once per clone to enable it. Bypass only as a last resort
+with `git commit --no-verify`.
 
 ### Run
 
@@ -76,9 +90,6 @@ Regenerate after interface changes, especially when mocks are generated from `go
 - `make e2e-compose-down` - stop E2E stack and remove volumes/orphans.
 
 Important: prefer `make e2e-local` over host-only `npm run e2e` when possible. The Docker flow avoids host Playwright runtime dependency issues (for example missing system libs like `libnspr4.so`).
-
-Important: the real Makefile target is `make tests`, not `make test`.
-`.github/copilot-instructions.md` mentions `make test`, but that target does not exist in the Makefile.
 
 ### Single test commands
 
