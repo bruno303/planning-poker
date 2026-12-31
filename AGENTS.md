@@ -59,6 +59,7 @@ Regenerate after interface changes, especially when mocks are generated from `go
 
 ### Tests
 
+- `make test-arch` - run `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` using `.go-arch-lint.yml`.
 - `make tests` - real all-tests target; runs lint, fmt, starts isolated Redis infrastructure, then `go test ./...` and tears infrastructure down.
 - `make test-unit` - unit tests under `./internal/...`.
 - `make test-integration` - starts isolated Redis infrastructure, runs integration tests under `./test/integration/...`, then tears infrastructure down.
@@ -125,6 +126,14 @@ unique `COMPOSE_PROJECT_NAME` and `REDIS_HOST_PORT`.
 - Wire dependencies in `internal/setup/container.go`.
 - Depend inward: domain defines interfaces, infra implements them.
 - Do not import infra packages from domain or use-case code.
+- Enforced by `.go-arch-lint.yml` (`make test-arch`):
+  - domain -> only domain;
+  - application -> domain and application (not protocol/infra);
+  - protocol/config -> leaf (only self/embed);
+  - infra -> domain, application, protocol, infra;
+  - setup -> any project component; cmd -> setup/config;
+  - `_test.go` imports are included; deepScan is disabled.
+- The Claude Code PostToolUse hook runs `go run github.com/fe3dback/go-arch-lint@v1.19.3 check` after `.go` edits.
 
 ### Naming and structure
 

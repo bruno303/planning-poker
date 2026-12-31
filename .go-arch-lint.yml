@@ -1,0 +1,34 @@
+version: 3
+workdir: .
+allow:
+  depOnAnyVendor: true
+  deepScan: false
+exclude:
+  - test
+  - tools
+  - frontend
+  - vendor
+components:
+  domain: { in: internal/domain/** }
+  application: { in: internal/application/** }
+  protocol: { in: internal/protocol/** }
+  config-internal: { in: internal/config/** }
+  infra: { in: internal/infra/** }
+  setup: { in: internal/setup/** }
+  cmd: { in: cmd/** }
+  config-embed: { in: config/** }
+deps:
+  domain:
+    mayDependOn: [domain]
+  application:
+    mayDependOn: [domain, application]
+  protocol:
+    mayDependOn: [protocol]
+  config-internal:
+    mayDependOn: [config-internal, config-embed]
+  infra:
+    mayDependOn: [domain, application, protocol, infra]
+  setup:
+    anyProjectDeps: true
+  cmd:
+    mayDependOn: [cmd, setup, config-internal]

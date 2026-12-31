@@ -7,7 +7,7 @@ import (
 
 	"planning-poker/internal/domain/domainerror"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 )
 
 func assertAdminToggleOwnerResult(t *testing.T, room *entity.Room, targetID string, wantIsOwner, wantErrLastOwner bool, wantErrSentinel, wantErr error) {

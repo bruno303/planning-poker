@@ -1,4 +1,4 @@
-package dto
+package protocolmap
 
 import (
 	"encoding/json"
@@ -8,8 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"planning-poker/internal/application/planningpoker/usecase/dto"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -22,7 +23,7 @@ var updateGolden = flag.Bool("update", false, "rewrite the room-state golden fix
 
 func TestRoomStateGolden(t *testing.T) {
 	t.Run("populated room matches the golden fixture", func(t *testing.T) {
-		got, err := json.Marshal(NewRoomStateCommand(goldenRoom()))
+		got, err := json.Marshal(RoomState(dto.NewRoomStateCommand(goldenRoom())))
 		require.NoError(t, err)
 
 		if *updateGolden {
@@ -43,7 +44,7 @@ func TestRoomStateGolden(t *testing.T) {
 		room.Consensus = ""
 		room.SpecialVoteCount = 0
 
-		got, err := json.Marshal(NewRoomStateCommand(room))
+		got, err := json.Marshal(RoomState(dto.NewRoomStateCommand(room)))
 		require.NoError(t, err)
 
 		var fields map[string]json.RawMessage

@@ -6,7 +6,8 @@ import (
 	"fmt"
 	"planning-poker/internal/domain"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
+	"planning-poker/internal/infra/protocolmap"
 	"sync"
 
 	"github.com/bruno303/go-toolkit/pkg/log"
@@ -327,6 +328,7 @@ func (h *InMemoryHub) BroadcastToRoom(ctx context.Context, roomID string, messag
 			return nil, err
 		}
 
+		message = protocolmap.ToProtocol(message)
 		for _, client := range room.Clients.Values() {
 			bus, ok := h.GetBus(client.ID.String())
 			if !ok {

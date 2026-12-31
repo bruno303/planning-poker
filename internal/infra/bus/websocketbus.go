@@ -8,6 +8,7 @@ import (
 	"net"
 	"planning-poker/internal/application/planningpoker/usecase"
 	"planning-poker/internal/domain"
+	"planning-poker/internal/infra/protocolmap"
 	"planning-poker/internal/protocol"
 	"sync"
 	"sync/atomic"
@@ -137,6 +138,7 @@ func (c *WebsocketBus) Send(ctx context.Context, message any) error {
 			c.logger.Warn(ctx, "Attempted to send message to closed connection for client %v", c.ID)
 			return nil, errors.New("connection closed")
 		}
+		message = protocolmap.ToProtocol(message)
 		c.logger.Debug(ctx, "Sending message to client: %v", message)
 		c.writeMu.Lock()
 		defer c.writeMu.Unlock()

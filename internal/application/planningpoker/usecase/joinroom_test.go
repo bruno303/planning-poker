@@ -7,7 +7,7 @@ import (
 	"planning-poker/internal/application/planningpoker/metric"
 	"planning-poker/internal/domain"
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 	"testing"
 	"time"
 

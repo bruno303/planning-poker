@@ -8,7 +8,7 @@ import (
 	"github.com/samber/lo"
 
 	"planning-poker/internal/domain/entity"
-	"planning-poker/internal/infra/boundaries/hub/clientcollection"
+	"planning-poker/internal/domain/entity/clientcollection"
 )
 
 func TestSerializeDeserializeRoom(t *testing.T) {
